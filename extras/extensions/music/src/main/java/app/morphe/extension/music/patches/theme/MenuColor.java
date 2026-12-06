@@ -9,7 +9,7 @@ import app.morphe.extension.shared.theme.ThemeUtils;
 
 /**
  * The dark background of the menus and sheets of Morphe (quick download menu, playlist tags,
- * SoundProof), which use the grey #212121 of the app. Like the menus of the app (Menu colors patch),
+ * SoundProof, video effects, Sonos), which use the grey #212121 of the app. Like the menus of the app (Menu colors patch),
  * they get the theme color, #0F0F0F with pure black, so they do not stand out from the background.
  */
 @SuppressWarnings("unused")
