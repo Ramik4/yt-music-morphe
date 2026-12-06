@@ -6,7 +6,7 @@
 
 [spoiler=✔ Что нового в моде »]
 
-• Настройки сгруппированы по разделам: Контент, Воспроизведение, Интеграции, Приложение, Прочие; «Персонализация RLX» — первая в разделе «Приложение», «Обновления» — в конце раздела «Приложение»
+• Настройки сгруппированы по разделам: Контент, Воспроизведение, Интеграции, Приложение, Прочие; «Персонализация RLX» - первая в разделе «Приложение», «Обновления» - в конце раздела «Приложение»
 • Новая настройка «Показывать строку поиска в настройках»
 • Новый патч «Discord Rich Presence»
 • Новый патч «Умный контроль громкости»
@@ -24,8 +24,7 @@
 
 [size=1]ⓘ Подмена видеопотоков использует настройки Morphe по умолчанию. Если возникнут проблемы с воспроизведением, воспользуйтесь инструкциями ниже в разделе Помощь »[/size]
 
-[/spoiler]
-[spoiler=★ Особенности мода »]
+[/spoiler][spoiler=★ Особенности мода »]
 
 ✓ RLX Patches: все патчи Morphe для YouTube Music с настройками, значками и рекомендуемыми параметрами RLX
 ✓ Меню быстрой загрузки для песен, с отмеченным MP3
@@ -34,15 +33,15 @@
 ✓ Дополнительная клон-версия с Dynamic Island на поддерживаемых устройствах
 ✓ Проверка обновлений в приложении, со стабильным и тестовым каналами
 
-[right][size=1][i]» powered by[/i] [b]Morphe Patches[/b] & [b]RLX Patches[/b]
+[right][size=1][i]» powered by[/i] [b]Morphe[/b] & [b][URL=https://github.com/Ramik4/rlx-patches]RLX Patches[/URL][/b]
 [i]» extra features & patched by[/i] [b]Ramik ☆[/b][/size][/right]
 [/spoiler]
 [center][b]Скачать ↆ Download[/b][/center]
 
 ▷ Amoled [b][color="#ff0040"]YT Music Morphe v9.47.52[/color][/b] RLX 2.6.0 Mod ✓
-
+[attachment="36710738:YT_Music_Morphe-v9.47.52_RLX-v2.6.0_Amoled.apk"]
 ▷ Original [b][color="#ff0040"]YT Music Morphe v9.47.52[/color][/b] RLX 2.6.0 Mod (Clone) ✓
-
+[attachment="36710757:YT_Music_Morphe-v9.47.52_RLX-v2.6.0_Original_BBK.apk"]
 [spoiler=☑ Информация о моде »]
 
 [b]• Android:[/b] 9+ (9–17)
@@ -50,14 +49,13 @@
 [b]• Языки:[/b] Все / Full Languages
 [b]• Название:[/b] YT Music RLX [size=1](по умолчанию)[/size], YT Music X, YouTube Music, YT Music, YT Music Morphe, RLX Music
 [b]• Иконка:[/b] RLX Red Music [size=1](по умолчанию)[/size], RLX Green Music, RLX Layered Music, YouTube Music (original)
-[b]• Логотип заготовка:[/b] RLX Red Music [size=1](по умолчанию)[/size], RLX Green Music, RLX Layered Music, YouTube Music (original)
+[b]• Логотип в шапке:[/b] RLX Red Music [size=1](по умолчанию)[/size], RLX Green Music, YouTube Music (original)
 [b]• Тема (версии):[/b] Amoled (чисто чёрная), Original (современная тёмная) + Material You + Разные
 [b]• Dynamic Island:[/b] Для BBK (all): vivo, iqoo, oppo, oneplus
 
-[size=1]ⓘ Название приложения, иконку, логотип и тему оформления можно изменить и настроить как угодно: Настройки > RLX > Приложение > Персонализация RLX ⫶[/size]
+[size=1]ⓘ Название приложения, иконку, логотип в шапке и тему оформления можно изменить и настроить как угодно: Настройки > RLX > Приложение > Персонализация RLX ⫶[/size]
 
-[/spoiler]
-[spoiler=⊕ Помощь »]
+[/spoiler][spoiler=⊕ Помощь »]
 
 [b]⊕ Для работы модов требуется MicroG:[/b]
 [b]✔ [color="#ff0040"]MicroG RE[/color][/b] [size=1](by WSTxda)[/size]
