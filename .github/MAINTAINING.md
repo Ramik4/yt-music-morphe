@@ -2,7 +2,7 @@
 
 ## Release
 
-1. **Source APK** — the original YouTube Music APK (arm64, full APK) is attached to the draft release `source`. Replace it when a new version is supported. Do not delete or publish this draft.
+1. **Source APK**: the original YouTube Music APK (arm64, full APK) is attached to the draft release `source`. Replace it when a new version is supported. Do not delete or publish this draft.
 2. **Actions → Release YT Music Morphe → Run workflow**
    - `rlx`: `release` (latest RLX Patches release), a release tag such as `v2.4.6`, or a branch of RLX Patches (test builds only)
    - `publish`: unchecked builds a test APK (Original_BBK only) into the run's *Artifacts*
@@ -28,6 +28,11 @@ The first dev build after a stable version that was not released here (such as 2
 `notes/4pda-post.txt` is the post for the 4PDA topic, updated for each release (YT Music and patches versions, What's new, links), in the same layout as the post of `youtube-morphe`.
 
 - An empty line after each `[spoiler=...]` title
+- No empty line between two spoilers: the next one starts on the line of `[/spoiler]` (`[/spoiler][spoiler=★ Особенности мода »]`, `[/spoiler][spoiler=⊕ Помощь »]`)
+- Download: each variant line is followed directly by its file (`[attachment="<4PDA id>:<file name>"]`, the id comes from the upload on 4PDA), no empty lines; the *Mod information* spoiler starts on the next line
+- Credits: `[i]» powered by[/i] [b]Morphe[/b] & [b][URL=https://github.com/Ramik4/rlx-patches]RLX Patches[/URL][/b]`
+- *Логотип в шапке* (header logo), with the header logos of the app only
+- No long dash (—) in the post, in the notes and translations, or anywhere on GitHub: a hyphen (-) or a colon
 - No "test version" note next to dev patches versions, users could misread it
 - What's new is a plain list, without a line for the YT Music and patches versions. A stable version lists its full changelog, the best YT Music features first; a dev version lists the new features of all dev versions since the last release
 - Link titles in `[color="#808080"]`, followed by the file size
