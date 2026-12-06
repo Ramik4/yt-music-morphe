@@ -38,8 +38,8 @@ The first dev build after a stable version that was not released here (such as 2
 
 | File | Purpose |
 |---|---|
-| `extras/` | Additional patches: update check, menu color (menus and sheets in the theme color, #0F0F0F with pure black), experimental notice. Strings of `extras/strings/<locale>/` are appended to the YouTube Music ones (the build fails if RLX Patches already has one of them). The update checker also turns off the patches update check of the RLX about page |
-| `addons/morphe/` | Changes of the mod to RLX Patches files (`git apply` patches, applied in name order; skipped once RLX Patches includes them, the build fails if one no longer applies): `sheet-menus-color.patch` (the sheets of RLX Patches in the menu color) and `theme-default-colors.patch` (the Theme option `inAppDefaultColors`, in RLX Patches after 2.4.5) |
+| `extras/` | Additional patches: update check (the *Updates* screen, which RLX Patches 2.6.0 puts at the end of the App section), menu color (menus and sheets in the theme color, #0F0F0F with pure black), experimental notice. Strings of `extras/strings/<locale>/` are appended to the YouTube Music ones (the build fails if RLX Patches already has one of them). The update checker also turns off the patches update check of the RLX about page |
+| `addons/morphe/` | Changes of the mod to RLX Patches files (`git apply` patches, applied in name order; skipped once RLX Patches includes them, the build fails if one no longer applies): `sheet-menus-color.patch` (the sheets of RLX Patches in the menu color: quick download menu, playlist tags, SoundProof, video effects, Sonos) and `theme-default-colors.patch` (the Theme option `inAppDefaultColors`, in RLX Patches after 2.4.5) |
 
 Variant options (package, theme colors) are set in `build_variant` calls of `.github/workflows/release.yml`. Settings, icons and theme defaults come from RLX Patches (`rlx/defaults.json` there).
 
