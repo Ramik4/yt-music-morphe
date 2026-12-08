@@ -40,5 +40,7 @@
   Actions → Release YT Music Morphe (`release.yml`, `workflow_dispatch`), `publish` unchecked,
   `patches_source=RAMiK4/morphe-patches@<branch>`, `official_only` checked first (no `addons/morphe`, no `extras/`).
   With a patches source the addons (RLX files) are always skipped; `extras/` only with `official_only` unchecked.
-- The artifact `test-build` holds only the BBK Clone (Original_BBK) variant, signed with the owner's key, named
-  `..._Morphe-v<Morphe version>-b<build>_Original_BBK.apk`.
+- Variants of test builds (owner's rule, also in YT Morphe): RLX Patches builds are for the owner's Original BBK
+  variant, Morphe Patches features and fixes (patches source) for the Amoled variant. The artifact `test-build` holds
+  only that variant, signed with the owner's key: `..._RLX-v<RLX>-b<build>_Original_BBK.apk` or
+  `..._Morphe-v<Morphe version>-b<build>_Amoled.apk`.

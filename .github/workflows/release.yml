@@ -478,10 +478,15 @@ jobs:
             echo "::endgroup::"
           }
 
+          # Test builds (not published) have one variant: Original_BBK for RLX Patches, Amoled for the features and
+          # fixes of Morphe Patches (patches source)
+          ALL=${{ inputs.publish }} SOURCE="${{ inputs.patches_source }}"
           # Original_BBK: clone com.apple.android.music, the RLX color (dark #0F0F0F) and settings
+          if [ "$ALL" = "true" ] || [ -z "$SOURCE" ]; then
           build_variant apple  "Original_BBK" com.apple.android.music              true  rlx
-          # Amoled: pure black by default; test builds (not published): only the clone variant, which is the one tested
-          if [ "${{ inputs.publish }}" = "true" ]; then
+          fi
+          # Amoled: pure black by default
+          if [ "$ALL" = "true" ] || [ -n "$SOURCE" ]; then
           build_variant morphe "Amoled"       app.morphe.android.apps.youtube.music false pure_black
           fi
 
