@@ -33,3 +33,12 @@
 - Translations: before every release, write `changelog/tr.md` and `changelog/ru.md` for its Morphe version (first
   line `<!-- <version> -->`, the same text as the English notes of the app, translated). The app shows them in its
   language; the release notes add them as collapsible Turkish and Russian sections (`scripts/translations.py`).
+
+## Test builds of Morphe changes (owner's rule: after every new feature or fix)
+
+- After a change in Morphe Patches (a branch of `RAMiK4/morphe-patches`), prepare a test APK here without being asked:
+  Actions → Release YT Music Morphe (`release.yml`, `workflow_dispatch`), `publish` unchecked,
+  `patches_source=RAMiK4/morphe-patches@<branch>`, `official_only` checked first (no `addons/morphe`, no `extras/`).
+  With a patches source the addons (RLX files) are always skipped; `extras/` only with `official_only` unchecked.
+- The artifact `test-build` holds only the BBK Clone (Original_BBK) variant, signed with the owner's key, named
+  `..._Morphe-v<Morphe version>-b<build>_Original_BBK.apk`.
