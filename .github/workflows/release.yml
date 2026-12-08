@@ -420,6 +420,7 @@ jobs:
                 else . end
             ' "$RUNNER_TEMP/base.json" > "$opts"
             jq -e '.[0].patches["Theme"].options | has("inAppDefaultColors")' "$opts" >/dev/null \
+              || [ "$IS_RLX" != "true" ] \
               || echo "::notice::RLX Patches $RLX_VER has no option for the default colors in the app: $id starts with the RLX colors"
             jq -r '.[].patches | to_entries[] | select(.value.enabled) | "  ✓ \(.key)"' "$opts"
 
