@@ -23,8 +23,8 @@ on:
         required: false
         default: false
         type: boolean
-      patches_source:
-        description: "Test only: patches of another repository instead of RLX Patches, owner/repo@branch (such as RAMiK4/morphe-patches@fix/x). Empty: RLX Patches"
+      morphe:
+        description: "Test only: build the Amoled variant from Morphe Patches instead, such as RAMiK4/morphe-patches@branch"
         required: false
         default: ""
         type: string
@@ -76,7 +76,7 @@ jobs:
         env:
           RLX: ${{ inputs.rlx }}
           PUBLISH: ${{ inputs.publish }}
-          SOURCE: ${{ inputs.patches_source }}
+          SOURCE: ${{ inputs.morphe }}
           OFFICIAL_ONLY: ${{ inputs.official_only }}
         run: |
           if [ "$PUBLISH" = "true" ] && { [ -n "$SOURCE" ] || [ "$OFFICIAL_ONLY" = "true" ]; }; then
@@ -154,7 +154,7 @@ jobs:
             --extra-features notes/extra-features.md --released "$RUNNER_TEMP/released.txt" \
             --skipped-features notes/skipped-features.md; then
             # A branch of a patches source can be ahead of its changelog: test builds go on without notes
-            [ "${{ inputs.publish }}" != "true" ] && [ -n "${{ inputs.patches_source }}" ] || exit 1
+            [ "${{ inputs.publish }}" != "true" ] && [ -n "${{ inputs.morphe }}" ] || exit 1
             echo "::warning::No changelog for $PATCHES_VER, the test build has no notes"
             echo "Test build" > "$RUNNER_TEMP/changes.txt"
             echo "Test build" > "$RUNNER_TEMP/changes.md"
@@ -480,7 +480,7 @@ jobs:
 
           # Test builds (not published) have one variant: Original_BBK for RLX Patches, Amoled for the features and
           # fixes of Morphe Patches (patches source)
-          ALL=${{ inputs.publish }} SOURCE="${{ inputs.patches_source }}"
+          ALL=${{ inputs.publish }} SOURCE="${{ inputs.morphe }}"
           # Original_BBK: clone com.apple.android.music, the RLX color (dark #0F0F0F) and settings
           if [ "$ALL" = "true" ] || [ -z "$SOURCE" ]; then
           build_variant apple  "Original_BBK" com.apple.android.music              true  rlx

@@ -38,9 +38,9 @@
 
 - After a change in Morphe Patches (a branch of `RAMiK4/morphe-patches`), prepare a test APK here without being asked:
   Actions → Release YT Music Morphe (`release.yml`, `workflow_dispatch`), `publish` unchecked,
-  `patches_source=RAMiK4/morphe-patches@<branch>`, `official_only` checked first (no `addons/morphe`, no `extras/`).
-  With a patches source the addons (RLX files) are always skipped; `extras/` only with `official_only` unchecked.
+  `morphe=RAMiK4/morphe-patches@<branch>` (same input as in YT Morphe), `official_only` checked first (no `addons/morphe`, no `extras/`).
+  With Morphe Patches the addons (RLX files) are always skipped; `extras/` only with `official_only` unchecked.
 - Variants of test builds (owner's rule, also in YT Morphe): RLX Patches builds are for the owner's Original BBK
-  variant, Morphe Patches features and fixes (patches source) for the Amoled variant. The artifact `test-build` holds
+  variant, Morphe Patches features and fixes (input `morphe`) for the Amoled variant. The artifact `test-build` holds
   only that variant, signed with the owner's key: `..._RLX-v<RLX>-b<build>_Original_BBK.apk` or
   `..._Morphe-v<Morphe version>-b<build>_Amoled.apk`.
