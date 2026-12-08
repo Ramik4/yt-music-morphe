@@ -23,6 +23,16 @@ on:
         required: false
         default: false
         type: boolean
+      morphe:
+        description: "Test only: build the Amoled variant from Morphe Patches instead, such as RAMiK4/morphe-patches@branch"
+        required: false
+        default: ""
+        type: string
+      official_only:
+        description: "Test only: without the additions of the mod (addons/morphe, extras/)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -66,7 +76,25 @@ jobs:
         env:
           RLX: ${{ inputs.rlx }}
           PUBLISH: ${{ inputs.publish }}
+          SOURCE: ${{ inputs.morphe }}
+          OFFICIAL_ONLY: ${{ inputs.official_only }}
         run: |
+          if [ "$PUBLISH" = "true" ] && { [ -n "$SOURCE" ] || [ "$OFFICIAL_ONLY" = "true" ]; }; then
+            echo "::error::Patches source and official only are for test builds only. Uncheck 'Publish the release'."; exit 1
+          fi
+          if [ -n "$SOURCE" ]; then
+            # Patches of another repository, such as a branch of Morphe Patches with a fix to test
+            REPO=${SOURCE%@*} REF=${SOURCE#*@}
+            [ "$REPO" != "$SOURCE" ] && [ -n "$REPO" ] && [ -n "$REF" ] \
+              || { echo "::error::Patches source '$SOURCE' is not owner/repo@branch"; exit 1; }
+            gh api "repos/$REPO/commits/$REF" -q .sha >/dev/null \
+              || { echo "::error::Patches source '$SOURCE' not found"; exit 1; }
+            echo "Patches: $REPO@$REF"
+            echo "PATCHES_SRC_REPO=$REPO" >> "$GITHUB_ENV"
+            echo "PATCHES_REF=$REF" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "PATCHES_SRC_REPO=$PATCHES_REPO" >> "$GITHUB_ENV"
           case "$RLX" in
             release|"") REF=$(gh api "repos/$PATCHES_REPO/releases/latest" -q .tag_name) ;;
             v[0-9]*)    REF=$(gh api "repos/$PATCHES_REPO/releases/tags/$RLX" -q .tag_name) ;;
@@ -82,19 +110,34 @@ jobs:
       - name: Checkout RLX Patches
         uses: actions/checkout@v5
         with:
-          repository: ${{ env.PATCHES_REPO }}
+          repository: ${{ env.PATCHES_SRC_REPO }}
           ref: ${{ env.PATCHES_REF }}
           path: patches-src
 
       - name: Read versions
         run: |
           # RLX version (rlx/rlx.properties) and the Morphe version it is based on (gradle.properties)
-          RLX_VER=$(sed -n 's/^version *= *//p' patches-src/rlx/rlx.properties)
           PATCHES_VER=$(sed -n 's/^version *= *//p' patches-src/gradle.properties)
+          if [ -f patches-src/rlx/rlx.properties ]; then
+            RLX_VER=$(sed -n 's/^version *= *//p' patches-src/rlx/rlx.properties)
+            IS_RLX=true PATCHES_LABEL=RLX
+          else
+            # Morphe Patches (test builds of a patches source): named after the Morphe version
+            RLX_VER=$PATCHES_VER IS_RLX=false PATCHES_LABEL=Morphe
+          fi
           [ -n "$RLX_VER" ] && [ -n "$PATCHES_VER" ] || { echo "::error::Could not read the RLX and Morphe versions"; exit 1; }
-          echo "RLX Patches $RLX_VER, Morphe $PATCHES_VER"
+          echo "$PATCHES_LABEL Patches $RLX_VER, Morphe $PATCHES_VER"
           echo "RLX_VER=$RLX_VER" >> "$GITHUB_ENV"
           echo "PATCHES_VER=$PATCHES_VER" >> "$GITHUB_ENV"
+          echo "IS_RLX=$IS_RLX" >> "$GITHUB_ENV"
+          echo "PATCHES_LABEL=$PATCHES_LABEL" >> "$GITHUB_ENV"
+          # The additions of the mod: addons/morphe change RLX Patches files, extras/ add patches
+          ADDONS=true EXTRAS=true
+          [ "${{ inputs.official_only }}" != "true" ] || ADDONS=false EXTRAS=false
+          [ "$IS_RLX" = "true" ] || ADDONS=false
+          echo "Addons: $ADDONS, extras: $EXTRAS"
+          echo "ADDONS=$ADDONS" >> "$GITHUB_ENV"
+          echo "EXTRAS=$EXTRAS" >> "$GITHUB_ENV"
 
       - name: Generate changelog
         run: |
@@ -105,11 +148,17 @@ jobs:
           gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName -q '.[].tagName' \
             | sed -n 's/^v[^-]*-\(rlx[^-]*-\)\{0,1\}p\(.*\)-b[0-9]*$/\2/p' > "$RUNNER_TEMP/released.txt"
           echo "Released Morphe versions: $(tr '\n' ' ' < "$RUNNER_TEMP/released.txt")"
-          python3 -I scripts/changelog.py patches-src/CHANGELOG.md "$PATCHES_VER" \
+          if ! python3 -I scripts/changelog.py patches-src/CHANGELOG.md "$PATCHES_VER" \
             "$RUNNER_TEMP/changes.md" "$RUNNER_TEMP/changes.txt" \
             --mod-features notes/mod-features.md \
             --extra-features notes/extra-features.md --released "$RUNNER_TEMP/released.txt" \
-            --skipped-features notes/skipped-features.md
+            --skipped-features notes/skipped-features.md; then
+            # A branch of a patches source can be ahead of its changelog: test builds go on without notes
+            [ "${{ inputs.publish }}" != "true" ] && [ -n "${{ inputs.morphe }}" ] || exit 1
+            echo "::warning::No changelog for $PATCHES_VER, the test build has no notes"
+            echo "Test build" > "$RUNNER_TEMP/changes.txt"
+            echo "Test build" > "$RUNNER_TEMP/changes.md"
+          fi
           cat "$RUNNER_TEMP/changes.txt"
 
       - name: Setup Gradle
@@ -123,7 +172,7 @@ jobs:
           # Changes of the mod to RLX Patches files (addons/morphe/*.patch, in name order), skipped once
           # RLX Patches includes them
           for f in "$GITHUB_WORKSPACE"/addons/morphe/*.patch; do
-            [ -f "$f" ] || continue
+            [ -f "$f" ] && [ "$ADDONS" = "true" ] || continue
             if git apply --check "$f" 2>/dev/null; then
               git apply "$f"
               echo "Applied: $(basename "$f")"
@@ -136,6 +185,8 @@ jobs:
           done
           # Additional patches of the mod (extras/: update checker, menu color, experimental notice) are added to
           # RLX Patches. Extras only add files: the RLX files are never replaced.
+          [ "$ADDONS" = "true" ] || echo "::notice::Addons of the mod (addons/morphe) skipped"
+          if [ "$EXTRAS" = "true" ]; then
           clash=0
           for dir in patches extensions; do
             while IFS= read -r -d '' f; do
@@ -169,10 +220,19 @@ jobs:
           PY
             echo "Added: $loc/$(basename "$src")"
           done
+          else
+            echo "::notice::Extras of the mod (extras/) skipped"
+          fi
           ./gradlew :patches:generatePatchesList --no-daemon
           ./gradlew :patches:buildAndroid --no-daemon
           ls patches/build/libs/
-          cp "patches/build/libs/rlx-patches-${RLX_VER}.mpp" "$RUNNER_TEMP/patches.mpp"
+          if [ "$IS_RLX" = "true" ]; then
+            cp "patches/build/libs/rlx-patches-${RLX_VER}.mpp" "$RUNNER_TEMP/patches.mpp"
+          else
+            MPP=$(find patches/build/libs -maxdepth 1 -name '*.mpp' ! -name '*-sources*' ! -name '*-javadoc*' | head -1)
+            [ -n "$MPP" ] || { echo "::error::No .mpp built"; exit 1; }
+            cp "$MPP" "$RUNNER_TEMP/patches.mpp"
+          fi
           cp patches-list.json "$RUNNER_TEMP/patches-list.json"
 
       - name: Download Morphe CLI
@@ -234,6 +294,7 @@ jobs:
                  or (.compatiblePackages | any(.packageName == $pkg)))) | .name] | unique' \
             "$RUNNER_TEMP/patches-list.json" > "$RUNNER_TEMP/app-patches.json"
           echo "YouTube Music patches: $(jq length "$RUNNER_TEMP/app-patches.json")"
+          [ "$EXTRAS" = "true" ] || exit 0
           for p in "Update checker" "Menu color" "Hide experimental app notice"; do
             jq -e --arg p "$p" 'index($p) != null' "$RUNNER_TEMP/app-patches.json" >/dev/null \
               || { echo "::error::Patch of the mod not found: $p"; exit 1; }
@@ -307,7 +368,7 @@ jobs:
           build_variant() {
             local id=$1 suffix=$2 pkg=$3 clone=$4 colors=$5
             local opts="$RUNNER_TEMP/options-$id.json"
-            local base="${FILE_PREFIX}-v${YT_VERSION}_RLX-v${RLX_VER}"
+            local base="${FILE_PREFIX}-v${YT_VERSION}_${PATCHES_LABEL}-v${RLX_VER}"
             # Test builds keep their build number, so that two of them are told apart on the phone
             [ "${{ inputs.publish }}" = "true" ] || base="${base}-b${BUILD}"
             local out="$RUNNER_TEMP/out/${base}_${suffix}.apk"
@@ -334,7 +395,8 @@ jobs:
                --arg stableurl "$(update_url "$id-stable")" \
                --argjson changelogs "$changelogs" \
                --arg build "$CHECK_BUILD" \
-               --arg verinfo "v$YT_VERSION · RLX $RLX_VER · Build $BUILD" '
+               --argjson extras "$EXTRAS" \
+               --arg verinfo "v$YT_VERSION · $PATCHES_LABEL $RLX_VER · Build $BUILD" '
               def opt($p; $k; $v): if .[0].patches[$p] then .[0].patches[$p].options[$k] = $v
                                    else error("Patch not found: " + $p) end;
               .[0].patches |= with_entries(
@@ -349,13 +411,16 @@ jobs:
               | if .[0].patches["Theme"].options | has("inAppDefaultColors")
                 then opt("Theme"; "inAppDefaultColors"; $colors) else . end
               # Patches of the mod (extras/)
-              | opt("Update checker"; "updateUrl"; $updurl)
-              | opt("Update checker"; "stableUpdateUrl"; $stableurl)
-              | opt("Update checker"; "changelogs"; ($changelogs | tojson))
-              | opt("Update checker"; "buildNumber"; $build)
-              | opt("Update checker"; "versionInfo"; $verinfo)
+              | if $extras then
+                  opt("Update checker"; "updateUrl"; $updurl)
+                  | opt("Update checker"; "stableUpdateUrl"; $stableurl)
+                  | opt("Update checker"; "changelogs"; ($changelogs | tojson))
+                  | opt("Update checker"; "buildNumber"; $build)
+                  | opt("Update checker"; "versionInfo"; $verinfo)
+                else . end
             ' "$RUNNER_TEMP/base.json" > "$opts"
             jq -e '.[0].patches["Theme"].options | has("inAppDefaultColors")' "$opts" >/dev/null \
+              || [ "$IS_RLX" != "true" ] \
               || echo "::notice::RLX Patches $RLX_VER has no option for the default colors in the app: $id starts with the RLX colors"
             jq -r '.[].patches | to_entries[] | select(.value.enabled) | "  ✓ \(.key)"' "$opts"
 
@@ -414,10 +479,15 @@ jobs:
             echo "::endgroup::"
           }
 
+          # Test builds (not published) have one variant: Original_BBK for RLX Patches, Amoled for the features and
+          # fixes of Morphe Patches (patches source)
+          ALL=${{ inputs.publish }} SOURCE="${{ inputs.morphe }}"
           # Original_BBK: clone com.apple.android.music, the RLX color (dark #0F0F0F) and settings
+          if [ "$ALL" = "true" ] || [ -z "$SOURCE" ]; then
           build_variant apple  "Original_BBK" com.apple.android.music              true  rlx
-          # Amoled: pure black by default; test builds (not published): only the clone variant, which is the one tested
-          if [ "${{ inputs.publish }}" = "true" ]; then
+          fi
+          # Amoled: pure black by default
+          if [ "$ALL" = "true" ] || [ -n "$SOURCE" ]; then
           build_variant morphe "Amoled"       app.morphe.android.apps.youtube.music false pure_black
           fi
 
